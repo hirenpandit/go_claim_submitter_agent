@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 
 	files "com.hiren/go_cli_demo/file_manipulator/pkg/files"
@@ -17,6 +18,7 @@ const (
 	RETRY
 	RENAME
 	EXIT
+	COMPLETE
 )
 
 type modle struct {
@@ -59,7 +61,19 @@ func (m *modle) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "enter":
-			if len(m.cmd) > 0 {
+			if m.currMode == DIR {
+				files, err := files.ExtractFiles(m.dir)
+				if err != nil {
+					m.errMsg = err.Error()
+					m.currMode = ERROR
+					break
+				}
+				m.isSuccess = true
+				m.files = files
+				m.currMode = RENAME
+			}
+
+			if m.currMode == ERROR {
 				if m.cmd == "N" {
 					m.currMode = EXIT
 					os.Exit(1)
@@ -70,19 +84,27 @@ func (m *modle) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 
 			}
-			files, err := files.ExtractFiles(m.dir)
-			if err != nil {
-				m.errMsg = err.Error()
-				m.currMode = ERROR
-				break
+
+			if m.currMode == RENAME && len(m.renameTo) > 0 {
+				files, err := files.RenameFilesTo(m.dir, m.renameTo)
+				if err != nil {
+					m.currMode = EXIT
+					log.Printf("Error renaming files %v", err)
+					break
+				}
+				m.currMode = COMPLETE
+				m.files = files
 			}
-			m.isSuccess = true
-			m.files = files
-			m.currMode = RENAME
 
 		case "backspace":
 			if m.currMode == DIR {
 				m.dir = m.dir[:len(m.dir)-1]
+			}
+			if m.currMode == ERROR && len(m.cmd) > 0 {
+				m.cmd = m.cmd[:len(m.cmd)-1]
+			}
+			if m.currMode == RENAME && len(m.renameTo) > 0 {
+				m.renameTo = m.renameTo[:len(m.renameTo)-1]
 			}
 		case "ctrl+c":
 			m.currMode = EXIT
@@ -91,6 +113,10 @@ func (m *modle) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		default:
 			if m.currMode == ERROR {
 				m.cmd += msg.String()
+				break
+			}
+			if m.currMode == RENAME {
+				m.renameTo += msg.String()
 				break
 			}
 			m.dir = m.dir + msg.String()
@@ -122,7 +148,15 @@ func (m *modle) View() string {
 
 	case RENAME:
 		s += styles.DirectoryTree(m.dir, m.files).String()
+		s += "\nRename to :" + m.renameTo
+	case EXIT:
+		os.Exit(1)
+	case COMPLETE:
+		s += styles.DirectoryTree(m.dir, m.files).String()
+		s += "\nDone!"
 	}
+
+	s += "\n\nPress CTRL+C to exit"
 
 	return style.Render(s)
 }

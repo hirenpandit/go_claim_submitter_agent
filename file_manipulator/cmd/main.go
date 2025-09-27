@@ -79,7 +79,7 @@ func (m *modle) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					os.Exit(1)
 				} else if m.cmd == "Y" {
 					m.reset()
-					m.currMode = RETRY
+					m.currMode = DIR
 					break
 				}
 
@@ -153,10 +153,9 @@ func (m *modle) View() string {
 		os.Exit(1)
 	case COMPLETE:
 		s += styles.DirectoryTree(m.dir, m.files).String()
-		s += "\nDone!"
 	}
 
-	s += "\n\nPress CTRL+C to exit"
+	s += styles.Footer((int)(m.currMode))
 
 	return style.Render(s)
 }

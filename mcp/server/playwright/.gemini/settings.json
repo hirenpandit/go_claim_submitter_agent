@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"playwright": {
+			"httpUrl": "http://localhost:8931/mcp",
+			"timeout": 5000
+		},
+		"billextractor": {
+			"command": "/Users/hirenpandit/repositories/go_cli_demo/build/jpg-analyzer-mcp",
+			"args": []
+		}
+	}
+}

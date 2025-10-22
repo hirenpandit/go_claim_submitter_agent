@@ -32,7 +32,7 @@ func GetBillDetails(ctx context.Context, imagePath string) (BillDetail, error) {
 	client := openai.NewClient(option.WithAPIKey(apiKey))
 	// client := openai.NewClient(option.WithAPIKey(""))
 
-	imagedata, err := encodeImageToBase64(imagePath)
+	imageToBase64, err := encodeImageToBase64(imagePath)
 
 	if err != nil {
 		log.Fatal(err)
@@ -47,7 +47,7 @@ func GetBillDetails(ctx context.Context, imagePath string) (BillDetail, error) {
 					Content: openai.ChatCompletionUserMessageParamContentUnion{
 						OfArrayOfContentParts: []openai.ChatCompletionContentPartUnionParam{
 							openai.ImageContentPart(openai.ChatCompletionContentPartImageImageURLParam{
-								URL: "data:image/jpeg;base64," + imagedata,
+								URL: "data:image/jpeg;base64," + imageToBase64,
 							}),
 						},
 					},

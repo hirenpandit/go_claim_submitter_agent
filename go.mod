@@ -3,11 +3,10 @@ module com.hiren/go_cli_demo
 go 1.25.0
 
 require (
-	github.com/anthropics/anthropic-sdk-go v1.12.0
-	github.com/charmbracelet/bubbletea v1.3.9
+	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/joho/godotenv v1.5.1
-	github.com/modelcontextprotocol/go-sdk v0.8.0
+	github.com/modelcontextprotocol/go-sdk v1.0.0
 	github.com/openai/openai-go/v2 v2.7.0
 )
 

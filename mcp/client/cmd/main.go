@@ -20,7 +20,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer session.Close()
+	defer func(session *mcp.ClientSession) {
+		err := session.Close()
+		if err != nil {
+
+		}
+	}(session)
 
 	// Call a tool on the server.
 	params := &mcp.CallToolParams{

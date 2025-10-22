@@ -1,4 +1,4 @@
-module com.hiren/go_cli_demo
+module com.hiren/go_claim_submitter_agent
 
 go 1.25.0
 

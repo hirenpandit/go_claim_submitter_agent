@@ -38,7 +38,10 @@ func RenameFile(ctx context.Context, req *mcp.CallToolRequest, billDetail BillOu
 		return nil, RenameOutput{"Failed"}, errors.New("faield to rename")
 	}
 	path = billDetail.FileName[:idx]
-	os.Rename(billDetail.FileName, path+"/"+billDetail.BillNum+"_"+billDetail.BillAmount+"_"+billDetail.BillDate+".jpg")
+	err := os.Rename(billDetail.FileName, path+"/"+billDetail.BillNum+"_"+billDetail.BillAmount+"_"+billDetail.BillDate+".jpg")
+	if err != nil {
+		return nil, RenameOutput{}, err
+	}
 	return nil, RenameOutput{"Ok"}, nil
 }
 
@@ -47,8 +50,6 @@ func AnalyzeJpg(ctx context.Context, req *mcp.CallToolRequest, input Input) (
 	BillOutput,
 	error,
 ) {
-
-	log.Println(">>>>>>>>>>>> getting bill details from image at ", input.Location)
 
 	bill, err := billing.GetBillDetails(ctx, input.Location)
 

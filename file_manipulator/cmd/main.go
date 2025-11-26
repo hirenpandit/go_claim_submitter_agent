@@ -5,8 +5,8 @@ import (
 	"log"
 	"os"
 
-	files "com.hiren/go_cli_demo/file_manipulator/pkg/files"
-	styles "com.hiren/go_cli_demo/file_manipulator/pkg/style"
+	files "com.hiren/go_claim_submitter_agent/file_manipulator/pkg/files"
+	styles "com.hiren/go_claim_submitter_agent/file_manipulator/pkg/style"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

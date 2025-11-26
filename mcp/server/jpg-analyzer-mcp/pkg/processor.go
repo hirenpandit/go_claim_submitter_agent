@@ -1,4 +1,4 @@
-package billing
+package processor
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -17,12 +18,48 @@ import (
 )
 
 type BillDetail struct {
-	BillNumber string `json:"bill_number"`
-	BillAmount string `json:"bill_amount"`
-	BillDate   string `json:"bill_date"`
+	BillNumber       string `json:"bill_number"`
+	BillAmount       string `json:"bill_amount"`
+	BillDate         string `json:"bill_date"`
+	OriginalFileName string `json:"original_file_name"`
 }
 
-func GetBillDetails(ctx context.Context, imagePath string) (BillDetail, error) {
+func ProcessBillDirectory(ctx context.Context, dirPath string) ([]BillDetail, error) {
+
+	entries, err := os.ReadDir(dirPath)
+	if err != nil {
+		log.Fatalf("Invalid dir path %v", err)
+	}
+
+	details := []BillDetail{}
+
+	for _, entry := range entries {
+
+		if entry.IsDir() {
+			continue
+		}
+
+		info, err := entry.Info()
+
+		if err != nil {
+			log.Fatalf("errro getting info %v", err)
+		}
+		billPath := path.Join(dirPath, info.Name())
+		detail, err := extractBillDetailFromImageFile(ctx, billPath)
+
+		if err != nil {
+			log.Fatalf("error extracting bill details %v", err)
+		}
+		detail.OriginalFileName = path.Join(dirPath, entry.Name())
+		details = append(details, detail)
+
+	}
+
+	return details, nil
+
+}
+
+func extractBillDetailFromImageFile(ctx context.Context, imagePath string) (BillDetail, error) {
 
 	err := godotenv.Load()
 	if err != nil {

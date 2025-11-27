@@ -3,8 +3,12 @@ package main
 import (
 	"context"
 	"log"
+	"os"
+	"path"
+	"path/filepath"
 
 	"com.hiren/go_claim_submitter_agent/mcp/server/jpg-analyzer-mcp/tools"
+	"github.com/joho/godotenv"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -13,6 +17,19 @@ func MarshalJSON() ([]byte, error) {
 }
 
 func main() {
+
+	//load env variables
+	ex, err := os.Executable()
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
+	exPath := filepath.Dir(ex)
+	envPath := path.Join(exPath, ".env")
+	err = godotenv.Load(envPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	server := mcp.NewServer(&mcp.Implementation{Name: "bill-image-processor", Version: "v1.0.0"}, nil)
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "bill-image-processor",

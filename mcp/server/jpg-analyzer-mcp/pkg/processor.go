@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/joho/godotenv"
 	"github.com/openai/openai-go/v2"
 	"github.com/openai/openai-go/v2/option"
 )
@@ -45,6 +44,7 @@ func ProcessBillDirectory(ctx context.Context, dirPath string) ([]BillDetail, er
 			log.Fatalf("errro getting info %v", err)
 		}
 		billPath := path.Join(dirPath, info.Name())
+		log.Println(">>> Bill image full path: ", billPath)
 		detail, err := extractBillDetailFromImageFile(ctx, billPath)
 
 		if err != nil {
@@ -61,10 +61,6 @@ func ProcessBillDirectory(ctx context.Context, dirPath string) ([]BillDetail, er
 
 func extractBillDetailFromImageFile(ctx context.Context, imagePath string) (BillDetail, error) {
 
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal(err)
-	}
 	apiKey := os.Getenv("OPEN_AI_API_KEY")
 	client := openai.NewClient(option.WithAPIKey(apiKey))
 	// client := openai.NewClient(option.WithAPIKey(""))

@@ -45,7 +45,7 @@ func ProcessBillDirectory(ctx context.Context, dirPath string) ([]BillDetail, er
 		}
 		billPath := path.Join(dirPath, info.Name())
 		log.Println(">>> Bill image full path: ", billPath)
-		detail, err := extractBillDetailFromImageFile(ctx, billPath)
+		detail, err := ExtractBillDetailFromImageFile(ctx, billPath)
 
 		if err != nil {
 			log.Fatalf("error extracting bill details %v", err)
@@ -59,7 +59,7 @@ func ProcessBillDirectory(ctx context.Context, dirPath string) ([]BillDetail, er
 
 }
 
-func extractBillDetailFromImageFile(ctx context.Context, imagePath string) (BillDetail, error) {
+func ExtractBillDetailFromImageFile(ctx context.Context, imagePath string) (BillDetail, error) {
 
 	apiKey := os.Getenv("OPEN_AI_API_KEY")
 	client := openai.NewClient(option.WithAPIKey(apiKey))
@@ -68,7 +68,8 @@ func extractBillDetailFromImageFile(ctx context.Context, imagePath string) (Bill
 	imageToBase64, err := encodeImageToBase64(imagePath)
 
 	if err != nil {
-		log.Fatal(err)
+		log.Printf("%v", err)
+		return BillDetail{}, err
 	}
 
 	// Request: describe the image
@@ -118,13 +119,15 @@ func extractBillDetailFromImageFile(ctx context.Context, imagePath string) (Bill
 		// log.Println("clean: ", clean)
 		unquote, err := strconv.Unquote(`"` + clean + `"`)
 		if err != nil {
-			log.Fatal("unquote err >>", err)
+			log.Println("unquote err >>", err)
+			return BillDetail{}, err
 		}
 		// log.Println("unquote: ", unquote)
 		var billDetail BillDetail
 		err = json.Unmarshal([]byte(unquote), &billDetail)
 		if err != nil {
-			log.Fatal("unmarshal err >>", err)
+			log.Println("unmarshal err >>", err)
+			return BillDetail{}, err
 		}
 
 		return billDetail, nil
